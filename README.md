@@ -10,6 +10,6 @@ A web app for logging and tracking placement and job applications through a simp
 
 - Sign up, log in and log out with email and password
 - Create, view, edit and delete applications (company, role, status, deadline, date applied, notes)
-- Track each application through five statuses: Applied, Online Assessment, Interview, Offer, Rejected
+- Track each application through six statuses: Yet to Apply, Applied, Online Assessment, Interview, Offer, Rejected
 - Filter by status and sort by deadline
 - Private data: each user can only see their own applications
