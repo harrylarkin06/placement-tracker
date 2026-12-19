@@ -8,7 +8,9 @@ export const NETWORK_MESSAGE =
 export function isNetworkError(error) {
   return (
     error?.name === 'AuthRetryableFetchError' ||
-    /failed to fetch|fetch failed|networkerror|load failed/i.test(error?.message ?? '')
+    /failed to fetch|fetch failed|networkerror|load failed/i.test(
+      error?.message ?? '',
+    )
   )
 }
 

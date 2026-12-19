@@ -12,7 +12,12 @@
   --radius: 8px;
   --shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
   line-height: 1.5;
   color: var(--text);
 }
@@ -35,13 +40,19 @@ body {
   padding: 2rem 1rem;
 }
 
-h1, h2, h3 {
+h1,
+h2,
+h3 {
   margin: 0 0 1rem;
   line-height: 1.2;
 }
 
-h1 { font-size: 1.75rem; }
-h2 { font-size: 1.25rem; }
+h1 {
+  font-size: 1.75rem;
+}
+h2 {
+  font-size: 1.25rem;
+}
 
 a {
   color: var(--primary);
@@ -114,14 +125,12 @@ button:disabled {
   cursor: not-allowed;
 }
 
-/* Delete buttons: works if the text is "Delete" or you add class="danger" */
-button.danger,
-button[aria-label="Delete"] {
+/* Delete buttons: add class="danger" to make a button red */
+button.danger {
   background: var(--danger);
 }
 
-button.danger:hover,
-button[aria-label="Delete"]:hover {
+button.danger:hover {
   background: var(--danger-hover);
 }
 
@@ -152,7 +161,8 @@ table {
   overflow: hidden;
 }
 
-th, td {
+th,
+td {
   text-align: left;
   padding: 0.75rem 1rem;
   border-bottom: 1px solid var(--border);
@@ -172,5 +182,8 @@ tr:last-child td {
 
 /* ---------- Small screens ---------- */
 @media (max-width: 600px) {
-  th, td { padding: 0.5rem; }
+  th,
+  td {
+    padding: 0.5rem;
+  }
 }

@@ -29,11 +29,11 @@ export function useSession() {
       .finally(() => setLoading(false))
 
     // 2. Keep watching for changes, such as the user logging in or out
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (_event, session) => {
-        setSession(session)
-      }
-    )
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSession(session)
+    })
 
     // 3. Stop watching when this is no longer needed, to avoid wasting memory
     return () => subscription.unsubscribe()

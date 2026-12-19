@@ -11,9 +11,9 @@ export default function ApplicationList({
 }) {
   // Handle the "not a normal list" cases first. Returning early means
   // the list below only runs when there is something to show.
-  if (loading) return <p>Loading…</p>;
-  if (error) return <p role="alert">Error: {error}</p>;
-  if (applications.length === 0) return <p>No applications to show.</p>;
+  if (loading) return <p>Loading…</p>
+  if (error) return <p role="alert">Error: {error}</p>
+  if (applications.length === 0) return <p>No applications to show.</p>
 
   return (
     <ul>
@@ -23,12 +23,25 @@ export default function ApplicationList({
         <li key={app.id}>
           <strong>{app.company}</strong> — {app.role} ({app.status})
           {/* The deadline is optional, so this only appears if one was entered */}
-          {app.deadline && <span> · Deadline: {app.deadline}</span>}{" "}
+          {app.deadline && <span> · Deadline: {app.deadline}</span>}{' '}
           {/* The parent is told which application was clicked, and does the actual work */}
-          <button onClick={() => onEdit(app)}>Edit</button>{" "}
-          <button onClick={() => onDelete(app.id)}>Delete</button>
+          {/* aria-label gives screen readers a name that says which application
+              each button is for, instead of a row of identical "Edit"/"Delete" */}
+          <button
+            onClick={() => onEdit(app)}
+            aria-label={`Edit ${app.company} ${app.role}`}
+          >
+            Edit
+          </button>{' '}
+          <button
+            className="danger"
+            onClick={() => onDelete(app.id)}
+            aria-label={`Delete ${app.company} ${app.role}`}
+          >
+            Delete
+          </button>
         </li>
       ))}
     </ul>
-  );
+  )
 }

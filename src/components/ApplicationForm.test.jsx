@@ -17,7 +17,14 @@ beforeEach(() => {
 function renderForm(props = {}) {
   const onSaved = vi.fn()
   const onCancel = vi.fn()
-  render(<ApplicationForm editingApp={null} onSaved={onSaved} onCancel={onCancel} {...props} />)
+  render(
+    <ApplicationForm
+      editingApp={null}
+      onSaved={onSaved}
+      onCancel={onCancel}
+      {...props}
+    />,
+  )
   return { onSaved, onCancel, user: userEvent.setup() }
 }
 
@@ -52,21 +59,28 @@ describe('ApplicationForm: adding', () => {
   })
 
   it('shows a readable error and keeps what was typed when saving fails', async () => {
-    createApplication.mockResolvedValue({ data: null, error: { code: '23514', message: 'raw' } })
+    createApplication.mockResolvedValue({
+      data: null,
+      error: { code: '23514', message: 'raw' },
+    })
     const { user, onSaved } = renderForm()
 
     await user.type(screen.getByLabelText('Company'), 'Acme')
     await user.type(screen.getByLabelText('Role'), 'Intern')
     await user.click(screen.getByRole('button', { name: 'Add application' }))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Some of those details are not allowed')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Some of those details are not allowed',
+    )
     expect(screen.getByLabelText('Company')).toHaveValue('Acme')
     expect(onSaved).not.toHaveBeenCalled()
   })
 
   it('disables the button while saving so it cannot be clicked twice', async () => {
     let finish
-    createApplication.mockReturnValue(new Promise((resolve) => (finish = resolve)))
+    createApplication.mockReturnValue(
+      new Promise((resolve) => (finish = resolve)),
+    )
     const { user } = renderForm()
 
     await user.type(screen.getByLabelText('Company'), 'Acme')
@@ -76,12 +90,16 @@ describe('ApplicationForm: adding', () => {
     expect(screen.getByRole('button', { name: 'Saving…' })).toBeDisabled()
 
     finish({ data: null, error: null })
-    expect(await screen.findByRole('button', { name: 'Add application' })).toBeEnabled()
+    expect(
+      await screen.findByRole('button', { name: 'Add application' }),
+    ).toBeEnabled()
   })
 
   it('has no Cancel button when adding', () => {
     renderForm()
-    expect(screen.queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Cancel' }),
+    ).not.toBeInTheDocument()
   })
 })
 
@@ -112,18 +130,26 @@ describe('ApplicationForm: editing', () => {
     await user.selectOptions(screen.getByLabelText('Status'), 'Interview')
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
 
-    expect(updateApplication).toHaveBeenCalledWith('app-1', expect.objectContaining({ status: 'Interview' }))
+    expect(updateApplication).toHaveBeenCalledWith(
+      'app-1',
+      expect.objectContaining({ status: 'Interview' }),
+    )
     expect(createApplication).not.toHaveBeenCalled()
     expect(onSaved).toHaveBeenCalledOnce()
   })
 
   it('tells the user when the application no longer exists', async () => {
-    updateApplication.mockResolvedValue({ data: null, error: { code: 'NOT_FOUND' } })
+    updateApplication.mockResolvedValue({
+      data: null,
+      error: { code: 'NOT_FOUND' },
+    })
     const { user } = renderForm({ editingApp: existing })
 
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('no longer exists')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'no longer exists',
+    )
   })
 
   it('calls onCancel when Cancel is clicked', async () => {

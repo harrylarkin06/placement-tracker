@@ -15,7 +15,10 @@ async function fillIn(user) {
 
 describe('AuthForm', () => {
   it('logs in with the email and password typed', async () => {
-    supabase.auth.signInWithPassword.mockResolvedValue({ data: {}, error: null })
+    supabase.auth.signInWithPassword.mockResolvedValue({
+      data: {},
+      error: null,
+    })
     const user = userEvent.setup()
     render(<AuthForm />)
 
@@ -38,19 +41,28 @@ describe('AuthForm', () => {
 
     await fillIn(user)
     await user.click(screen.getByRole('button', { name: 'Log in' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('Invalid login credentials')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Invalid login credentials',
+    )
 
-    await user.click(screen.getByRole('button', { name: 'Need an account? Sign up' }))
+    await user.click(
+      screen.getByRole('button', { name: 'Need an account? Sign up' }),
+    )
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Sign up' })).toBeInTheDocument()
   })
 
   it('asks the user to confirm their email when sign up returns no session', async () => {
-    supabase.auth.signUp.mockResolvedValue({ data: { session: null }, error: null })
+    supabase.auth.signUp.mockResolvedValue({
+      data: { session: null },
+      error: null,
+    })
     const user = userEvent.setup()
     render(<AuthForm />)
 
-    await user.click(screen.getByRole('button', { name: 'Need an account? Sign up' }))
+    await user.click(
+      screen.getByRole('button', { name: 'Need an account? Sign up' }),
+    )
     await fillIn(user)
     await user.click(screen.getByRole('button', { name: 'Sign up' }))
 

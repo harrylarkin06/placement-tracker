@@ -14,7 +14,10 @@ const NOT_FOUND = {
 
 // All of the user's applications, newest first
 export function listApplications() {
-  return supabase.from(TABLE).select('*').order('created_at', { ascending: false })
+  return supabase
+    .from(TABLE)
+    .select('*')
+    .order('created_at', { ascending: false })
 }
 
 export function createApplication(fields) {
@@ -23,7 +26,11 @@ export function createApplication(fields) {
 
 export async function updateApplication(id, fields) {
   // .select() returns the changed rows, so we can tell if nothing matched
-  const { data, error } = await supabase.from(TABLE).update(fields).eq('id', id).select()
+  const { data, error } = await supabase
+    .from(TABLE)
+    .update(fields)
+    .eq('id', id)
+    .select()
   if (error) return { data: null, error }
   if (data.length === 0) return { data: null, error: NOT_FOUND }
   return { data: data[0], error: null }

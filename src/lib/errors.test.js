@@ -1,5 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { NETWORK_MESSAGE, friendlyAuthError, friendlyError, isNetworkError } from './errors'
+import {
+  NETWORK_MESSAGE,
+  friendlyAuthError,
+  friendlyError,
+  isNetworkError,
+} from './errors'
 
 beforeEach(() => {
   // friendlyError logs the original error; keep test output quiet
@@ -17,11 +22,18 @@ describe('isNetworkError', () => {
   })
 
   it('recognises Supabase auth network errors by name', () => {
-    expect(isNetworkError({ name: 'AuthRetryableFetchError', message: '' })).toBe(true)
+    expect(
+      isNetworkError({ name: 'AuthRetryableFetchError', message: '' }),
+    ).toBe(true)
   })
 
   it('does not treat a database refusal as a network error', () => {
-    expect(isNetworkError({ message: 'new row violates check constraint', code: '23514' })).toBe(false)
+    expect(
+      isNetworkError({
+        message: 'new row violates check constraint',
+        code: '23514',
+      }),
+    ).toBe(false)
   })
 
   it('copes with a missing error', () => {
@@ -42,7 +54,9 @@ describe('friendlyError', () => {
   })
 
   it('uses the network message for failed requests', () => {
-    expect(friendlyError({ message: 'TypeError: Failed to fetch', code: '' })).toBe(NETWORK_MESSAGE)
+    expect(
+      friendlyError({ message: 'TypeError: Failed to fetch', code: '' }),
+    ).toBe(NETWORK_MESSAGE)
   })
 
   it('never shows the raw database message', () => {
@@ -59,10 +73,17 @@ describe('friendlyError', () => {
 
 describe('friendlyAuthError', () => {
   it("keeps Supabase's own auth message", () => {
-    expect(friendlyAuthError({ message: 'Invalid login credentials' })).toBe('Invalid login credentials')
+    expect(friendlyAuthError({ message: 'Invalid login credentials' })).toBe(
+      'Invalid login credentials',
+    )
   })
 
   it('replaces network failures', () => {
-    expect(friendlyAuthError({ name: 'AuthRetryableFetchError', message: 'Failed to fetch' })).toBe(NETWORK_MESSAGE)
+    expect(
+      friendlyAuthError({
+        name: 'AuthRetryableFetchError',
+        message: 'Failed to fetch',
+      }),
+    ).toBe(NETWORK_MESSAGE)
   })
 })

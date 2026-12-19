@@ -33,7 +33,10 @@ export default function AuthForm() {
       }
       // Otherwise they're logged in straight away, and another part of the app notices
     } else {
-      const { error } = await supabase.auth.signInWithPassword({ email, password })
+      const { error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      })
       if (error) setError(friendlyAuthError(error))
     }
 
@@ -83,7 +86,9 @@ export default function AuthForm() {
           setMessage(null)
         }}
       >
-        {mode === 'login' ? 'Need an account? Sign up' : 'Have an account? Log in'}
+        {mode === 'login'
+          ? 'Need an account? Sign up'
+          : 'Have an account? Log in'}
       </button>
     </div>
   )

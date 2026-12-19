@@ -18,7 +18,9 @@ export default class ErrorBoundary extends Component {
       return (
         <div role="alert">
           <h1>Something went wrong</h1>
-          <p>Please reload the page. If it keeps happening, log out and back in.</p>
+          <p>
+            Please reload the page. If it keeps happening, log out and back in.
+          </p>
           <button onClick={() => window.location.reload()}>Reload</button>
         </div>
       )
