@@ -13,3 +13,8 @@ A web app for logging and tracking placement and job applications through a simp
 - Track each application through six statuses: Yet to Apply, Applied, Online Assessment, Interview, Offer, Rejected
 - Filter by status and sort by deadline
 - Private data: each user can only see their own applications
+
+## Database setup
+
+- **New Supabase project:** run `supabase/schema.sql` in the SQL editor.
+- **Existing project:** run the files in `supabase/migrations/` in order (oldest first). Each one is safe to re-run.

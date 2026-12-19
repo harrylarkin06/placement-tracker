@@ -79,6 +79,7 @@ export default function ApplicationForm({ editingApp, onSaved, onCancel }) {
           value={company}
           onChange={(e) => setCompany(e.target.value)}
           required
+          maxLength={200}
         />
       </div>
 
@@ -88,6 +89,7 @@ export default function ApplicationForm({ editingApp, onSaved, onCancel }) {
           value={role}
           onChange={(e) => setRole(e.target.value)}
           required
+          maxLength={200}
         />
       </div>
 
@@ -123,7 +125,11 @@ export default function ApplicationForm({ editingApp, onSaved, onCancel }) {
 
       <div>
         <label>Notes </label>
-        <textarea value={notes} onChange={(e) => setNotes(e.target.value)} />
+        <textarea
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+          maxLength={5000}
+        />
       </div>
 
       {error && <p>Error: {error}</p>}
