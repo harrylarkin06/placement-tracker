@@ -4,6 +4,7 @@ import { useState } from "react";
 import { supabase } from "../lib/supabaseClient";
 // The list of allowed statuses, kept in one place
 import { STATUSES } from "../constants";
+import { friendlyError } from "../lib/errors";
 
 // A form used for both adding a new application and editing an existing one.
 // It receives: the application being edited (empty when adding a new one),
@@ -54,7 +55,7 @@ export default function ApplicationForm({ editingApp, onSaved, onCancel }) {
 
     // If the database reported a problem, show it and stop here
     if (error) {
-      setError(error.message);
+      setError(friendlyError(error));
       return;
     }
 
@@ -132,7 +133,7 @@ export default function ApplicationForm({ editingApp, onSaved, onCancel }) {
         />
       </div>
 
-      {error && <p>Error: {error}</p>}
+      {error && <p role="alert">Error: {error}</p>}
 
       {/* Disabled while saving, so the user can't click twice */}
       <button type="submit" disabled={saving}>

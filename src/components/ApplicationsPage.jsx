@@ -5,6 +5,7 @@ import { supabase } from "../lib/supabaseClient";
 import ApplicationForm from "./ApplicationForm";
 import ApplicationList from "./ApplicationList";
 import { STATUSES } from "../constants";
+import { friendlyError } from "../lib/errors";
 
 // The main page. It owns the data and talks to the database, and hands
 // the pieces to the form and the list to display.
@@ -40,7 +41,7 @@ export default function ApplicationsPage() {
       .then(({ data, error }) => {
         if (ignore) return;
         if (error) {
-          setError(error.message);
+          setError(friendlyError(error));
         } else {
           setError(null);
           setApplications(data);
@@ -65,7 +66,7 @@ export default function ApplicationsPage() {
     const { error } = await supabase.from("applications").delete().eq("id", id);
 
     if (error) {
-      setActionError(error.message);
+      setActionError(friendlyError(error));
       return;
     }
 
@@ -109,7 +110,7 @@ export default function ApplicationsPage() {
         onSaved={handleSaved}
         onCancel={() => setEditingApp(null)}
       />
-      {actionError && <p>Error: {actionError}</p>}
+      {actionError && <p role="alert">Error: {actionError}</p>}
 
       {/* Filter applications by status. Controlled input: React state (statusFilter)
     is the single source of truth for the selected value. */}

@@ -14,10 +14,19 @@ export function useSession() {
   // Runs once when the app first loads (the empty [] at the bottom means "only once")
   useEffect(() => {
     // 1. Check whether the user was already logged in from a previous visit
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session)
-      setLoading(false)
-    })
+    //    If the check fails, treat the user as logged out rather than leaving
+    //    "Loading…" on screen forever; they can simply log in again.
+    supabase.auth
+      .getSession()
+      .then(({ data, error }) => {
+        if (error) console.error(error)
+        setSession(data?.session ?? null)
+      })
+      .catch((err) => {
+        console.error(err)
+        setSession(null)
+      })
+      .finally(() => setLoading(false))
 
     // 2. Keep watching for changes, such as the user logging in or out
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
