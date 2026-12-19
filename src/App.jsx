@@ -1,22 +1,16 @@
-import { useEffect, useState } from 'react'
 import { supabase } from './lib/supabaseClient'
-import AuthForm from './components/AuthForm' 
+import { useSession } from './hooks/useSession'
+import AuthForm from './components/AuthForm'
 import ApplicationsPage from './components/ApplicationsPage'
 
 // The top-level component: shows the login form or the app depending on
 // whether someone is logged in. A "session" is the record that they are.
 export default function App() {
-  const [session, setSession] = useState(null)
+  const { session, loading } = useSession()
 
-  // On first load, check for an existing login, then keep watching for logins
-  // and logouts. The returned function stops the watching when no longer needed.
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setSession(data.session))
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSession(session)
-    })
-    return () => listener.subscription.unsubscribe()
-  }, [])
+  // Still checking for an existing login: show nothing yet, so a logged-in
+  // user doesn't see the login form flash up on refresh
+  if (loading) return <p>Loading…</p>
 
   // Logged out: show the login form
   if (!session) return <AuthForm />
@@ -26,7 +20,9 @@ export default function App() {
     <div>
       <button onClick={() => supabase.auth.signOut()}>Log out</button>
       <h1>My applications</h1>
-      <ApplicationsPage />
+      {/* Keyed by user id so a different account gets a fresh page and
+          never sees the previous account's list */}
+      <ApplicationsPage key={session.user.id} />
     </div>
   )
 }
