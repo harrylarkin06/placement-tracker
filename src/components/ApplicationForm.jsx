@@ -1,9 +1,9 @@
 // Lets this form remember what the user has typed
-import { useState } from "react";
-import { createApplication, updateApplication } from "../lib/applicationsApi";
+import { useState } from 'react'
+import { createApplication, updateApplication } from '../lib/applicationsApi'
 // The list of allowed statuses, kept in one place
-import { STATUSES, DEFAULT_STATUS } from "../constants";
-import { friendlyError } from "../lib/errors";
+import { STATUSES, DEFAULT_STATUS } from '../constants'
+import { friendlyError } from '../lib/errors'
 
 // A form used for both adding a new application and editing an existing one.
 // It receives: the application being edited (empty when adding a new one),
@@ -11,23 +11,21 @@ import { friendlyError } from "../lib/errors";
 export default function ApplicationForm({ editingApp, onSaved, onCancel }) {
   // What the form remembers. When editing, each box starts filled with the
   // existing value; when adding, it starts empty ("??" means "or else use this").
-  const [company, setCompany] = useState(editingApp?.company ?? "");
-  const [role, setRole] = useState(editingApp?.role ?? "");
-  const [status, setStatus] = useState(editingApp?.status ?? DEFAULT_STATUS);
-  const [deadline, setDeadline] = useState(editingApp?.deadline ?? "");
-  const [dateApplied, setDateApplied] = useState(
-    editingApp?.date_applied ?? "",
-  );
-  const [notes, setNotes] = useState(editingApp?.notes ?? "");
+  const [company, setCompany] = useState(editingApp?.company ?? '')
+  const [role, setRole] = useState(editingApp?.role ?? '')
+  const [status, setStatus] = useState(editingApp?.status ?? DEFAULT_STATUS)
+  const [deadline, setDeadline] = useState(editingApp?.deadline ?? '')
+  const [dateApplied, setDateApplied] = useState(editingApp?.date_applied ?? '')
+  const [notes, setNotes] = useState(editingApp?.notes ?? '')
   // A message to show if saving fails, and whether we're waiting for a reply
-  const [error, setError] = useState(null);
-  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState(null)
+  const [saving, setSaving] = useState(false)
 
   // Runs when the user presses the save button
   async function handleSubmit(e) {
-    e.preventDefault(); // stops the browser from refreshing the page
-    setSaving(true);
-    setError(null);
+    e.preventDefault() // stops the browser from refreshing the page
+    setSaving(true)
+    setError(null)
 
     // Gather everything typed into one object, matching the database column names.
     // Empty optional boxes are sent as null ("no value") because the database
@@ -39,35 +37,35 @@ export default function ApplicationForm({ editingApp, onSaved, onCancel }) {
       deadline: deadline || null,
       date_applied: dateApplied || null,
       notes: notes || null,
-    };
+    }
 
     // If we're editing, update the one row with this application's id.
     // Otherwise, add a brand new row.
     const { error } = editingApp
       ? await updateApplication(editingApp.id, fields)
-      : await createApplication(fields);
+      : await createApplication(fields)
 
-    setSaving(false);
+    setSaving(false)
 
     // If the database reported a problem, show it and stop here
     if (error) {
-      setError(friendlyError(error));
-      return;
+      setError(friendlyError(error))
+      return
     }
 
     // Success: empty the form, then tell the parent page so it can refresh the list
-    setCompany("");
-    setRole("");
-    setStatus(DEFAULT_STATUS);
-    setDeadline("");
-    setDateApplied("");
-    setNotes("");
-    onSaved();
+    setCompany('')
+    setRole('')
+    setStatus(DEFAULT_STATUS)
+    setDeadline('')
+    setDateApplied('')
+    setNotes('')
+    onSaved()
   }
 
   return (
     <form onSubmit={handleSubmit}>
-      <h2>{editingApp ? "Edit application" : "Add application"}</h2>
+      <h2>{editingApp ? 'Edit application' : 'Add application'}</h2>
 
       <div>
         <label htmlFor="app-company">Company </label>
@@ -151,5 +149,5 @@ export default function ApplicationForm({ editingApp, onSaved, onCancel }) {
         </button>
       )}
     </form>
-  );
+  )
 }

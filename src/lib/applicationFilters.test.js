@@ -35,9 +35,33 @@ describe('sortApplications', () => {
   // Separate cases because sort() compares items in an order that depends on
   // their starting positions; one list alone can hide a broken comparison
   it.each([
-    ['in the middle', [['a', '2026-12-01'], ['b', null], ['c', '2026-11-05']], ['c', 'a', 'b']],
-    ['already last', [['a', '2026-11-05'], ['b', '2026-12-01'], ['c', null]], ['a', 'b', 'c']],
-    ['more than one', [['a', null], ['b', '2026-11-05'], ['c', null]], ['b', 'a', 'c']],
+    [
+      'in the middle',
+      [
+        ['a', '2026-12-01'],
+        ['b', null],
+        ['c', '2026-11-05'],
+      ],
+      ['c', 'a', 'b'],
+    ],
+    [
+      'already last',
+      [
+        ['a', '2026-11-05'],
+        ['b', '2026-12-01'],
+        ['c', null],
+      ],
+      ['a', 'b', 'c'],
+    ],
+    [
+      'more than one',
+      [
+        ['a', null],
+        ['b', '2026-11-05'],
+        ['c', null],
+      ],
+      ['b', 'a', 'c'],
+    ],
   ])('keeps missing deadlines last when they start %s', (_, rows, expected) => {
     const list = rows.map(([id, deadline]) => ({ id, deadline }))
     expect(ids(sortApplications(list, 'deadline'))).toEqual(expected)

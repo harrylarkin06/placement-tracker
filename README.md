@@ -10,9 +10,36 @@ A web app for logging and tracking placement and job applications through a simp
 
 - Sign up, log in and log out with email and password
 - Create, view, edit and delete applications (company, role, status, deadline, date applied, notes)
-- Track each application through six statuses: Yet to Apply, Applied, Online Assessment, Interview, Offer, Rejected
+- Track each application through six statuses: Yet to apply, Applied, Online Assessment, Interview, Offer, Rejected
 - Filter by status and sort by deadline
 - Private data: each user can only see their own applications
+
+## Tech stack
+
+- **Frontend:** React 19, built with Vite
+- **Backend:** Supabase (Postgres database and email/password auth). Row-level security makes sure each user can only reach their own rows.
+- **Testing:** Vitest and React Testing Library
+- **Hosting:** Vercel. GitHub Actions runs lint, tests and a build on every pull request.
+
+## Getting started
+
+You'll need Node.js 20.19+ (or 22.12+) and a free [Supabase](https://supabase.com) project.
+
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+2. Set up the database (see [Database setup](#database-setup) below).
+3. Copy `.env.example` to `.env.local` and fill in your project's URL and anon key. Both are in the Supabase dashboard under **Project Settings → API**.
+   ```
+   VITE_SUPABASE_URL=https://your-project.supabase.co
+   VITE_SUPABASE_ANON_KEY=your-anon-key
+   ```
+   The anon key is designed to be public. Never put the `service_role` key here: it bypasses row-level security.
+4. Start the app at http://localhost:5173:
+   ```bash
+   npm run dev
+   ```
 
 ## Database setup
 
@@ -27,3 +54,15 @@ npm run test:watch  # re-run on save
 ```
 
 Tests use Vitest and React Testing Library. The database API is faked, so no Supabase project is needed.
+
+## Scripts
+
+| Command              | What it does                       |
+| -------------------- | ---------------------------------- |
+| `npm run dev`        | Start the development server       |
+| `npm run build`      | Build for production into `dist/`  |
+| `npm run preview`    | Serve the production build locally |
+| `npm test`           | Run the tests once                 |
+| `npm run test:watch` | Re-run the tests on every save     |
+| `npm run lint`       | Check the code with ESLint         |
+| `npm run format`     | Format all files with Prettier     |

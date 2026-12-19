@@ -19,4 +19,6 @@ export const configError = missing.length
 
 // One shared connection for logins and data. Null only when configError is set,
 // in which case the app is never rendered.
-export const supabase = configError ? null : createClient(supabaseUrl, supabaseAnonKey)
+export const supabase = configError
+  ? null
+  : createClient(supabaseUrl, supabaseAnonKey)
