@@ -23,6 +23,8 @@ export function friendlyError(error) {
       return 'Some of those details are not allowed. Check the fields and try again.'
     case '42501': // blocked by row-level security
       return "You don't have permission to do that."
+    case 'NOT_FOUND': // set by applicationsApi when an update matches no row
+      return 'This application no longer exists. It may have been deleted in another tab.'
     case 'PGRST301':
     case 'PGRST303': // login token missing, invalid or expired
       return 'Your session has expired. Please log out and log in again.'

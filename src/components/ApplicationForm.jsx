@@ -1,9 +1,8 @@
 // Lets this form remember what the user has typed
 import { useState } from "react";
-// The shared connection to our database and login service
-import { supabase } from "../lib/supabaseClient";
+import { createApplication, updateApplication } from "../lib/applicationsApi";
 // The list of allowed statuses, kept in one place
-import { STATUSES } from "../constants";
+import { STATUSES, DEFAULT_STATUS } from "../constants";
 import { friendlyError } from "../lib/errors";
 
 // A form used for both adding a new application and editing an existing one.
@@ -14,7 +13,7 @@ export default function ApplicationForm({ editingApp, onSaved, onCancel }) {
   // existing value; when adding, it starts empty ("??" means "or else use this").
   const [company, setCompany] = useState(editingApp?.company ?? "");
   const [role, setRole] = useState(editingApp?.role ?? "");
-  const [status, setStatus] = useState(editingApp?.status ?? "Yet to apply");
+  const [status, setStatus] = useState(editingApp?.status ?? DEFAULT_STATUS);
   const [deadline, setDeadline] = useState(editingApp?.deadline ?? "");
   const [dateApplied, setDateApplied] = useState(
     editingApp?.date_applied ?? "",
@@ -45,11 +44,8 @@ export default function ApplicationForm({ editingApp, onSaved, onCancel }) {
     // If we're editing, update the one row with this application's id.
     // Otherwise, add a brand new row.
     const { error } = editingApp
-      ? await supabase
-          .from("applications")
-          .update(fields)
-          .eq("id", editingApp.id)
-      : await supabase.from("applications").insert(fields);
+      ? await updateApplication(editingApp.id, fields)
+      : await createApplication(fields);
 
     setSaving(false);
 
@@ -62,7 +58,7 @@ export default function ApplicationForm({ editingApp, onSaved, onCancel }) {
     // Success: empty the form, then tell the parent page so it can refresh the list
     setCompany("");
     setRole("");
-    setStatus("Yet to apply");
+    setStatus(DEFAULT_STATUS);
     setDeadline("");
     setDateApplied("");
     setNotes("");
