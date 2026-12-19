@@ -21,22 +21,37 @@ export default function ApplicationsPage() {
   const [statusFilter, setStatusFilter] = useState("All");
   const [sortBy, setSortBy] = useState("added");
 
-  // Loads the applications from the database, newest first. Row-level security
-  // in the database means only the logged-in user's own rows come back.
-  async function fetchApplications() {
-    const { data, error } = await supabase
+  // Bumping this number tells the effect below to load the list again
+  const [reloadKey, setReloadKey] = useState(0);
+  const refresh = () => setReloadKey((k) => k + 1);
+
+  // Loads the applications from the database, newest first, on first render
+  // and after every refresh(). Row-level security in the database means only
+  // the logged-in user's own rows come back.
+  useEffect(() => {
+    // If a newer load starts (or the page closes) before this one finishes,
+    // ignore this one's result so an old reply can't overwrite a newer one
+    let ignore = false;
+
+    supabase
       .from("applications")
       .select("*")
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false })
+      .then(({ data, error }) => {
+        if (ignore) return;
+        if (error) {
+          setError(error.message);
+        } else {
+          setError(null);
+          setApplications(data);
+        }
+        setLoading(false);
+      });
 
-    if (error) {
-      setError(error.message);
-    } else {
-      setError(null);
-      setApplications(data);
-    }
-    setLoading(false);
-  }
+    return () => {
+      ignore = true;
+    };
+  }, [reloadKey]);
 
   async function handleDelete(id) {
     // Ask first, because deleting can't be undone
@@ -55,19 +70,14 @@ export default function ApplicationsPage() {
     }
 
     // Reload the list so the deleted row disappears from the screen
-    fetchApplications();
+    refresh();
   }
 
   // Called by the form after a successful save: leave edit mode and refresh the list
   function handleSaved() {
     setEditingApp(null);
-    fetchApplications();
+    refresh();
   }
-
-  // Load the list once, when the page first appears (the empty [] means "only once")
-  useEffect(() => {
-    fetchApplications();
-  }, []);
 
   // Filtering and sorting happen here in the browser, on the list we already
   // loaded, so changing a dropdown doesn't need another trip to the database.
