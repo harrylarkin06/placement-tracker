@@ -18,3 +18,12 @@ A web app for logging and tracking placement and job applications through a simp
 
 - **New Supabase project:** run `supabase/schema.sql` in the SQL editor.
 - **Existing project:** run the files in `supabase/migrations/` in order (oldest first). Each one is safe to re-run.
+
+## Running tests
+
+```bash
+npm test            # run once
+npm run test:watch  # re-run on save
+```
+
+Tests use Vitest and React Testing Library. The database API is faked, so no Supabase project is needed.
