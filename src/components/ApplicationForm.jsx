@@ -70,9 +70,10 @@ export default function ApplicationForm({ editingApp, onSaved, onCancel }) {
       <h2>{editingApp ? "Edit application" : "Add application"}</h2>
 
       <div>
-        <label>Company </label>
+        <label htmlFor="app-company">Company </label>
         {/* "required" stops the form being submitted while this is empty */}
         <input
+          id="app-company"
           value={company}
           onChange={(e) => setCompany(e.target.value)}
           required
@@ -81,8 +82,9 @@ export default function ApplicationForm({ editingApp, onSaved, onCancel }) {
       </div>
 
       <div>
-        <label>Role </label>
+        <label htmlFor="app-role">Role </label>
         <input
+          id="app-role"
           value={role}
           onChange={(e) => setRole(e.target.value)}
           required
@@ -91,9 +93,13 @@ export default function ApplicationForm({ editingApp, onSaved, onCancel }) {
       </div>
 
       <div>
-        <label>Status </label>
+        <label htmlFor="app-status">Status </label>
         {/* One dropdown option is created for each status in the list */}
-        <select value={status} onChange={(e) => setStatus(e.target.value)}>
+        <select
+          id="app-status"
+          value={status}
+          onChange={(e) => setStatus(e.target.value)}
+        >
           {STATUSES.map((s) => (
             <option key={s} value={s}>
               {s}
@@ -103,8 +109,9 @@ export default function ApplicationForm({ editingApp, onSaved, onCancel }) {
       </div>
 
       <div>
-        <label>Deadline </label>
+        <label htmlFor="app-deadline">Deadline </label>
         <input
+          id="app-deadline"
           type="date"
           value={deadline}
           onChange={(e) => setDeadline(e.target.value)}
@@ -112,8 +119,9 @@ export default function ApplicationForm({ editingApp, onSaved, onCancel }) {
       </div>
 
       <div>
-        <label>Date applied </label>
+        <label htmlFor="app-date-applied">Date applied </label>
         <input
+          id="app-date-applied"
           type="date"
           value={dateApplied}
           onChange={(e) => setDateApplied(e.target.value)}
@@ -121,8 +129,9 @@ export default function ApplicationForm({ editingApp, onSaved, onCancel }) {
       </div>
 
       <div>
-        <label>Notes </label>
+        <label htmlFor="app-notes">Notes </label>
         <textarea
+          id="app-notes"
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           maxLength={5000}
