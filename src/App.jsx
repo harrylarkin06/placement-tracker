@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import { supabase } from './lib/supabaseClient'
+import { friendlyAuthError } from './lib/errors'
 import { useSession } from './hooks/useSession'
 import AuthForm from './components/AuthForm'
 import ApplicationsPage from './components/ApplicationsPage'
@@ -7,6 +9,13 @@ import ApplicationsPage from './components/ApplicationsPage'
 // whether someone is logged in. A "session" is the record that they are.
 export default function App() {
   const { session, loading } = useSession()
+  const [signOutError, setSignOutError] = useState(null)
+
+  async function handleSignOut() {
+    setSignOutError(null)
+    const { error } = await supabase.auth.signOut()
+    if (error) setSignOutError(friendlyAuthError(error))
+  }
 
   // Still checking for an existing login: show nothing yet, so a logged-in
   // user doesn't see the login form flash up on refresh
@@ -18,7 +27,8 @@ export default function App() {
   // Logged in: everything below only renders for a logged-in user
   return (
     <div>
-      <button onClick={() => supabase.auth.signOut()}>Log out</button>
+      <button onClick={handleSignOut}>Log out</button>
+      {signOutError && <p role="alert">Couldn't log out: {signOutError}</p>}
       <h1>My applications</h1>
       {/* Keyed by user id so a different account gets a fresh page and
           never sees the previous account's list */}

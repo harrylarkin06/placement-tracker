@@ -2,6 +2,7 @@
 import { useState } from 'react'
 // The shared connection to our database and login service
 import { supabase } from '../lib/supabaseClient'
+import { friendlyAuthError } from '../lib/errors'
 
 // The page where visitors who aren't logged in can log in or create an account
 export default function AuthForm() {
@@ -24,7 +25,7 @@ export default function AuthForm() {
     if (mode === 'signup') {
       const { data, error } = await supabase.auth.signUp({ email, password })
       if (error) {
-        setError(error.message)
+        setError(friendlyAuthError(error))
       } else if (!data.session) {
         // No "session" (a record that the user is logged in) means
         // they need to confirm their email first
@@ -33,7 +34,7 @@ export default function AuthForm() {
       // Otherwise they're logged in straight away, and another part of the app notices
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email, password })
-      if (error) setError(error.message)
+      if (error) setError(friendlyAuthError(error))
     }
 
     setSubmitting(false)
@@ -71,11 +72,17 @@ export default function AuthForm() {
         </button>
       </form>
 
-      {error && <p>{error}</p>}
+      {error && <p role="alert">{error}</p>}
       {message && <p>{message}</p>}
 
       {/* Switches between the log in and sign up versions of this form */}
-      <button onClick={() => setMode(mode === 'login' ? 'signup' : 'login')}>
+      <button
+        onClick={() => {
+          setMode(mode === 'login' ? 'signup' : 'login')
+          setError(null)
+          setMessage(null)
+        }}
+      >
         {mode === 'login' ? 'Need an account? Sign up' : 'Have an account? Log in'}
       </button>
     </div>

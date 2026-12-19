@@ -12,7 +12,7 @@ export default function ApplicationList({
   // Handle the "not a normal list" cases first. Returning early means
   // the list below only runs when there is something to show.
   if (loading) return <p>Loading…</p>;
-  if (error) return <p>Error: {error}</p>;
+  if (error) return <p role="alert">Error: {error}</p>;
   if (applications.length === 0) return <p>No applications to show.</p>;
 
   return (
