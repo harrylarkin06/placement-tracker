@@ -24,19 +24,33 @@ export default function ApplicationForm({ editingApp, onSaved, onCancel }) {
   // Runs when the user presses the save button
   async function handleSubmit(e) {
     e.preventDefault() // stops the browser from refreshing the page
-    setSaving(true)
     setError(null)
+
+    // .trim() removes spaces (and tabs and new lines) from both ends, so
+    // "  Acme " is saved as "Acme"
+    const trimmedCompany = company.trim()
+    const trimmedRole = role.trim()
+    const trimmedNotes = notes.trim()
+
+    // "required" stops an empty box, but not one with only spaces in it.
+    // Catch that here with a clear message; the database would reject it too.
+    if (!trimmedCompany || !trimmedRole) {
+      setError("Company and role can't be blank.")
+      return
+    }
+
+    setSaving(true)
 
     // Gather everything typed into one object, matching the database column names.
     // Empty optional boxes are sent as null ("no value") because the database
     // would reject an empty piece of text in a date column.
     const fields = {
-      company,
-      role,
+      company: trimmedCompany,
+      role: trimmedRole,
       status,
       deadline: deadline || null,
       date_applied: dateApplied || null,
-      notes: notes || null,
+      notes: trimmedNotes || null,
     }
 
     // If we're editing, update the one row with this application's id.
