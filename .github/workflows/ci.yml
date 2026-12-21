@@ -36,9 +36,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Pinned to an exact version: "latest" makes an unauthenticated request
+      # to GitHub to look up the newest release, which sometimes fails with
+      # "rate limit exceeded". Pinning also means a new CLI release can't
+      # change test results without us noticing. Update it on purpose.
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.7.0
 
       - run: supabase db start
       - run: supabase test db
