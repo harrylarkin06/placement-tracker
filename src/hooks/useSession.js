@@ -13,29 +13,22 @@ export function useSession() {
 
   // Runs once when the app first loads (the empty [] at the bottom means "only once")
   useEffect(() => {
-    // 1. Check whether the user was already logged in from a previous visit
-    //    If the check fails, treat the user as logged out rather than leaving
-    //    "Loading…" on screen forever; they can simply log in again.
-    supabase.auth
-      .getSession()
-      .then(({ data, error }) => {
-        if (error) console.error(error)
-        setSession(data?.session ?? null)
-      })
-      .catch((err) => {
-        console.error(err)
-        setSession(null)
-      })
-      .finally(() => setLoading(false))
-
-    // 2. Keep watching for changes, such as the user logging in or out
+    // 1. Watch for login changes. Supabase calls this function straight away
+    //    with an "INITIAL_SESSION" event saying whether the user was already
+    //    logged in from a previous visit (an empty session if that check
+    //    failed, so they're treated as logged out rather than "Loading…"
+    //    forever). After that it's called again whenever they log in or out.
+    //    Using only this one source means an old, slow reply can never
+    //    overwrite a newer login or logout.
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session)
+      // We've heard back at least once, so we now know the login state
+      setLoading(false)
     })
 
-    // 3. Stop watching when this is no longer needed, to avoid wasting memory
+    // 2. Stop watching when this is no longer needed, to avoid wasting memory
     return () => subscription.unsubscribe()
   }, [])
 
