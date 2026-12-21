@@ -1,6 +1,10 @@
 // Every database call for applications lives here, so components never talk
 // to Supabase directly. Each function resolves to { data, error } and never
 // throws. Row-level security means only the logged-in user's rows are touched.
+//
+// Every function is "async", so it always hands back a real Promise. A Supabase
+// query on its own only looks like one: it has .then() but no .catch() or
+// .finally(), and calling .catch() on it crashes the page.
 import { supabase } from './supabaseClient'
 
 const TABLE = 'applications'
@@ -13,15 +17,15 @@ const NOT_FOUND = {
 }
 
 // All of the user's applications, newest first
-export function listApplications() {
-  return supabase
+export async function listApplications() {
+  return await supabase
     .from(TABLE)
     .select('*')
     .order('created_at', { ascending: false })
 }
 
-export function createApplication(fields) {
-  return supabase.from(TABLE).insert(fields)
+export async function createApplication(fields) {
+  return await supabase.from(TABLE).insert(fields)
 }
 
 export async function updateApplication(id, fields) {
@@ -38,6 +42,6 @@ export async function updateApplication(id, fields) {
 
 // Deleting something that is already gone isn't treated as an error:
 // either way, the row no longer exists.
-export function deleteApplication(id) {
-  return supabase.from(TABLE).delete().eq('id', id)
+export async function deleteApplication(id) {
+  return await supabase.from(TABLE).delete().eq('id', id)
 }

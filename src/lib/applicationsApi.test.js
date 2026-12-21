@@ -1,8 +1,43 @@
 import { describe, expect, it, vi } from 'vitest'
 import { supabase } from './supabaseClient'
-import { updateApplication } from './applicationsApi'
+import {
+  createApplication,
+  deleteApplication,
+  listApplications,
+  updateApplication,
+} from './applicationsApi'
 
 vi.mock('./supabaseClient', () => ({ supabase: { from: vi.fn() } }))
+
+// Like a real Supabase query: it has .then() but no .catch() or .finally().
+// A plain Promise would hide the bug where a caller uses .catch().
+function supabaseLikeQuery(result) {
+  const query = {
+    then: (onDone, onFail) => Promise.resolve(result).then(onDone, onFail),
+  }
+  // Each chained step (.select, .order, .eq, ...) returns the same query
+  for (const step of ['select', 'order', 'insert', 'delete', 'eq']) {
+    query[step] = () => query
+  }
+  return query
+}
+
+describe('every function returns a real Promise', () => {
+  const result = { data: [], error: null }
+
+  it.each([
+    ['listApplications', () => listApplications()],
+    ['createApplication', () => createApplication({ company: 'Acme' })],
+    ['deleteApplication', () => deleteApplication('a1')],
+  ])('%s can be used with .catch()', async (_name, call) => {
+    supabase.from.mockReturnValue(supabaseLikeQuery(result))
+
+    const promise = call()
+
+    expect(promise).toBeInstanceOf(Promise)
+    expect(await promise.catch(() => 'crashed')).toEqual(result)
+  })
+})
 
 // Fakes supabase.from(...).update(...).eq(...).select() resolving to `result`
 function fakeUpdateResult(result) {
