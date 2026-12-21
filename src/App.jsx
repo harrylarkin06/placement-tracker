@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { supabase } from './lib/supabaseClient'
-import { friendlyAuthError } from './lib/errors'
+import { friendlyAuthError, friendlyError } from './lib/errors'
 import { useSession } from './hooks/useSession'
 import AuthForm from './components/AuthForm'
 import ApplicationsPage from './components/ApplicationsPage'
@@ -13,8 +13,13 @@ export default function App() {
 
   async function handleSignOut() {
     setSignOutError(null)
-    const { error } = await supabase.auth.signOut()
-    if (error) setSignOutError(friendlyAuthError(error))
+    // try/catch also handles the request crashing, not just returning an error
+    try {
+      const { error } = await supabase.auth.signOut()
+      if (error) setSignOutError(friendlyAuthError(error))
+    } catch (err) {
+      setSignOutError(friendlyError(err))
+    }
   }
 
   // Still checking for an existing login: show nothing yet, so a logged-in

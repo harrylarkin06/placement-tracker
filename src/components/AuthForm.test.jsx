@@ -52,6 +52,23 @@ describe('AuthForm', () => {
     expect(screen.getByRole('heading', { name: 'Sign up' })).toBeInTheDocument()
   })
 
+  it('shows a general message and re-enables the button when login crashes', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    supabase.auth.signInWithPassword.mockRejectedValue(
+      new Error('internal detail the user should not see'),
+    )
+    const user = userEvent.setup()
+    render(<AuthForm />)
+
+    await fillIn(user)
+    await user.click(screen.getByRole('button', { name: 'Log in' }))
+
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('Something went wrong')
+    expect(alert).not.toHaveTextContent('internal detail')
+    expect(screen.getByRole('button', { name: 'Log in' })).toBeEnabled()
+  })
+
   it('asks the user to confirm their email when sign up returns no session', async () => {
     supabase.auth.signUp.mockResolvedValue({
       data: { session: null },

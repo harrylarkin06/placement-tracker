@@ -38,16 +38,20 @@ export default function ApplicationsPage() {
     // ignore this one's result so an old reply can't overwrite a newer one
     let ignore = false
 
-    listApplications().then(({ data, error }) => {
-      if (ignore) return
-      if (error) {
-        setError(friendlyError(error))
-      } else {
-        setError(null)
-        setApplications(data)
-      }
-      setLoading(false)
-    })
+    listApplications()
+      // If the request crashes instead of returning an error, treat the crash
+      // like any other error, so "Loading…" can't stay on screen forever
+      .catch((err) => ({ data: null, error: err }))
+      .then(({ data, error }) => {
+        if (ignore) return
+        if (error) {
+          setError(friendlyError(error))
+        } else {
+          setError(null)
+          setApplications(data)
+        }
+        setLoading(false)
+      })
 
     return () => {
       ignore = true
@@ -63,19 +67,39 @@ export default function ApplicationsPage() {
 
     setActionError(null)
 
-    const { error } = await deleteApplication(id)
+    // try/catch also handles the request crashing, not just returning an error
+    let result
+    try {
+      result = await deleteApplication(id)
+    } catch (err) {
+      result = { error: err }
+    }
+    const { error } = result
 
     if (error) {
       setActionError(friendlyError(error))
       return
     }
 
+    // If the deleted application was open in the form, leave edit mode,
+    // otherwise the form would keep editing a row that no longer exists
+    if (editingApp?.id === id) setEditingApp(null)
+
     // Reload the list so the deleted row disappears from the screen
     refresh()
   }
 
-  // Called by the form after a successful save: leave edit mode and refresh the list
+  // Called when Edit is clicked: open that application in the form, and
+  // clear any old delete error so it doesn't hang around
+  function handleEdit(app) {
+    setActionError(null)
+    setEditingApp(app)
+  }
+
+  // Called by the form after a successful save: leave edit mode, clear any
+  // old delete error, and refresh the list
   function handleSaved() {
+    setActionError(null)
     setEditingApp(null)
     refresh()
   }
@@ -137,7 +161,7 @@ export default function ApplicationsPage() {
         loading={loading}
         error={error}
         onDelete={handleDelete}
-        onEdit={setEditingApp}
+        onEdit={handleEdit}
       />
     </div>
   )

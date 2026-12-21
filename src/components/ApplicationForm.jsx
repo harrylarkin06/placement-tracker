@@ -41,11 +41,19 @@ export default function ApplicationForm({ editingApp, onSaved, onCancel }) {
 
     // If we're editing, update the one row with this application's id.
     // Otherwise, add a brand new row.
-    const { error } = editingApp
-      ? await updateApplication(editingApp.id, fields)
-      : await createApplication(fields)
-
-    setSaving(false)
+    // try/catch also handles the request crashing, not just returning an error;
+    // "finally" always runs, so the button can't stay stuck on "Saving…"
+    let result
+    try {
+      result = editingApp
+        ? await updateApplication(editingApp.id, fields)
+        : await createApplication(fields)
+    } catch (err) {
+      result = { error: err }
+    } finally {
+      setSaving(false)
+    }
+    const { error } = result
 
     // If the database reported a problem, show it and stop here
     if (error) {

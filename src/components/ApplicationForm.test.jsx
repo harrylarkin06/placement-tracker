@@ -95,6 +95,24 @@ describe('ApplicationForm: adding', () => {
     ).toBeEnabled()
   })
 
+  it('shows an error and re-enables the button when saving crashes', async () => {
+    createApplication.mockRejectedValue(new TypeError('Failed to fetch'))
+    const { user, onSaved } = renderForm()
+
+    await user.type(screen.getByLabelText('Company'), 'Acme')
+    await user.type(screen.getByLabelText('Role'), 'Intern')
+    await user.click(screen.getByRole('button', { name: 'Add application' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      "Couldn't reach the server",
+    )
+    expect(
+      screen.getByRole('button', { name: 'Add application' }),
+    ).toBeEnabled()
+    expect(screen.getByLabelText('Company')).toHaveValue('Acme')
+    expect(onSaved).not.toHaveBeenCalled()
+  })
+
   it('has no Cancel button when adding', () => {
     renderForm()
     expect(

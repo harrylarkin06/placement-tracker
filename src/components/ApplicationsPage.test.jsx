@@ -52,6 +52,16 @@ describe('ApplicationsPage', () => {
     )
   })
 
+  it('shows a readable message instead of "Loading…" when loading crashes', async () => {
+    listApplications.mockRejectedValue(new TypeError('Failed to fetch'))
+    render(<ApplicationsPage />)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      "Couldn't reach the server",
+    )
+    expect(screen.queryByText('Loading…')).not.toBeInTheDocument()
+  })
+
   it('does not delete when the user cancels the confirmation', async () => {
     listApplications.mockResolvedValue({ data: [acme], error: null })
     vi.spyOn(window, 'confirm').mockReturnValue(false)
@@ -101,6 +111,83 @@ describe('ApplicationsPage', () => {
       "You don't have permission",
     )
     expect(screen.getByText('Acme')).toBeInTheDocument()
+  })
+
+  it('shows an error when delete crashes', async () => {
+    listApplications.mockResolvedValue({ data: [acme], error: null })
+    deleteApplication.mockRejectedValue(new TypeError('Failed to fetch'))
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    const user = userEvent.setup()
+    render(<ApplicationsPage />)
+
+    await screen.findByText('Acme')
+    await user.click(screen.getByRole('button', { name: 'Delete Acme Intern' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      "Couldn't reach the server",
+    )
+    expect(screen.getByText('Acme')).toBeInTheDocument()
+  })
+
+  it('leaves edit mode when the application being edited is deleted', async () => {
+    listApplications
+      .mockResolvedValueOnce({ data: [acme, globex], error: null })
+      .mockResolvedValueOnce({ data: [globex], error: null })
+    deleteApplication.mockResolvedValue({ error: null })
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    const user = userEvent.setup()
+    render(<ApplicationsPage />)
+
+    await screen.findByText('Acme')
+    await user.click(screen.getByRole('button', { name: 'Edit Acme Intern' }))
+    await user.click(screen.getByRole('button', { name: 'Delete Acme Intern' }))
+
+    expect(
+      await screen.findByRole('heading', { name: 'Add application' }),
+    ).toBeInTheDocument()
+    expect(screen.getByLabelText('Company')).toHaveValue('')
+  })
+
+  it('stays in edit mode when a different application is deleted', async () => {
+    listApplications
+      .mockResolvedValueOnce({ data: [acme, globex], error: null })
+      .mockResolvedValueOnce({ data: [acme], error: null })
+    deleteApplication.mockResolvedValue({ error: null })
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    const user = userEvent.setup()
+    render(<ApplicationsPage />)
+
+    await screen.findByText('Acme')
+    await user.click(screen.getByRole('button', { name: 'Edit Acme Intern' }))
+    await user.click(
+      screen.getByRole('button', { name: 'Delete Globex Analyst' }),
+    )
+
+    await vi.waitFor(() =>
+      expect(screen.queryByText('Globex')).not.toBeInTheDocument(),
+    )
+    expect(
+      screen.getByRole('heading', { name: 'Edit application' }),
+    ).toBeInTheDocument()
+    expect(screen.getByLabelText('Company')).toHaveValue('Acme')
+  })
+
+  it('clears an old delete error when Edit is clicked', async () => {
+    listApplications.mockResolvedValue({ data: [acme], error: null })
+    deleteApplication.mockResolvedValue({
+      error: { code: '42501', message: 'raw' },
+    })
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    const user = userEvent.setup()
+    render(<ApplicationsPage />)
+
+    await screen.findByText('Acme')
+    await user.click(screen.getByRole('button', { name: 'Delete Acme Intern' }))
+    await screen.findByRole('alert')
+
+    await user.click(screen.getByRole('button', { name: 'Edit Acme Intern' }))
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('fills the form when Edit is clicked', async () => {
