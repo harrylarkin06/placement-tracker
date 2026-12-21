@@ -28,7 +28,11 @@ describe('useSession', () => {
     fakeAuthEvents()
     const { result } = renderHook(() => useSession())
 
-    expect(result.current).toEqual({ session: null, loading: true })
+    expect(result.current).toMatchObject({
+      session: null,
+      loading: true,
+      recovering: false,
+    })
   })
 
   it('reports an existing login from a previous visit', () => {
@@ -37,7 +41,7 @@ describe('useSession', () => {
 
     send('INITIAL_SESSION', session)
 
-    expect(result.current).toEqual({ session, loading: false })
+    expect(result.current).toMatchObject({ session, loading: false })
   })
 
   it('reports logged out when there is no existing login', () => {
@@ -46,7 +50,7 @@ describe('useSession', () => {
 
     send('INITIAL_SESSION', null)
 
-    expect(result.current).toEqual({ session: null, loading: false })
+    expect(result.current).toMatchObject({ session: null, loading: false })
   })
 
   it('follows later logins and logouts', () => {
@@ -68,5 +72,75 @@ describe('useSession', () => {
     unmount()
 
     expect(unsubscribe).toHaveBeenCalledOnce()
+  })
+})
+
+describe('useSession: arriving from a "reset your password" link', () => {
+  it('reports recovering when Supabase sends PASSWORD_RECOVERY', () => {
+    const { send } = fakeAuthEvents()
+    const { result } = renderHook(() => useSession())
+
+    send('INITIAL_SESSION', session)
+    expect(result.current.recovering).toBe(false)
+
+    send('PASSWORD_RECOVERY', session)
+    expect(result.current).toMatchObject({ session, recovering: true })
+  })
+
+  it('stops recovering once the new password is saved', () => {
+    const { send } = fakeAuthEvents()
+    const { result } = renderHook(() => useSession())
+    send('PASSWORD_RECOVERY', session)
+
+    act(() => result.current.finishRecovery())
+
+    expect(result.current.recovering).toBe(false)
+  })
+
+  it('stops recovering on log out', () => {
+    const { send } = fakeAuthEvents()
+    const { result } = renderHook(() => useSession())
+    send('PASSWORD_RECOVERY', session)
+
+    send('SIGNED_OUT', null)
+
+    expect(result.current.recovering).toBe(false)
+  })
+
+  it('forgets a reset link that did not log anyone in', async () => {
+    // Open the app from a reset link (authApi reads this once, on import)
+    window.history.replaceState(null, '', '/#access_token=bad&type=recovery')
+    vi.resetModules()
+    const { useSession: freshUseSession } = await import('./useSession')
+    const { supabase: freshSupabase } = await import('../lib/supabaseClient')
+    window.history.replaceState(null, '', '/')
+    let onAuthChange
+    freshSupabase.auth.onAuthStateChange.mockImplementation((callback) => {
+      onAuthChange = callback
+      return { data: { subscription: { unsubscribe: vi.fn() } } }
+    })
+
+    const { result } = renderHook(() => freshUseSession())
+    expect(result.current.recovering).toBe(true)
+
+    // The link's tokens didn't work, so nobody is logged in
+    act(() => onAuthChange('INITIAL_SESSION', null))
+    expect(result.current.recovering).toBe(false)
+
+    // Logging in the normal way afterwards goes straight to the app
+    act(() => onAuthChange('SIGNED_IN', session))
+    expect(result.current.recovering).toBe(false)
+  })
+
+  it('keeps recovering if INITIAL_SESSION arrives after PASSWORD_RECOVERY', () => {
+    const { send } = fakeAuthEvents()
+    const { result } = renderHook(() => useSession())
+
+    // The order of these two events isn't guaranteed; either way the
+    // user should still be asked for a new password
+    send('PASSWORD_RECOVERY', session)
+    send('INITIAL_SESSION', session)
+
+    expect(result.current.recovering).toBe(true)
   })
 })
