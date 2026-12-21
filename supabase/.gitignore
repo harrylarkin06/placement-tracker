@@ -1,0 +1,3 @@
+# Temporary files the Supabase CLI makes when running locally
+.branches
+.temp

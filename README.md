@@ -55,6 +55,18 @@ npm run test:watch  # re-run on save
 
 Tests use Vitest and React Testing Library. The database API is faked, so no Supabase project is needed.
 
+### Database security tests
+
+`supabase/tests/rls.test.sql` checks the row-level security rules: one user can't see, change or delete another user's applications, and visitors who aren't logged in can't see or add any. CI runs it on every pull request against a local copy of the database built from `supabase/migrations/`, never the live project.
+
+To run it yourself you need [Docker](https://www.docker.com/) and the [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started):
+
+```bash
+supabase db start   # local database from supabase/migrations
+supabase test db    # run the tests in supabase/tests
+supabase stop       # shut it down
+```
+
 ## Scripts
 
 | Command              | What it does                       |
