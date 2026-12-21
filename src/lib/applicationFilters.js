@@ -11,10 +11,22 @@ export function filterByStatus(applications, status) {
   return applications.filter((app) => app.status === status)
 }
 
-// "added" keeps the order the database returned (newest first).
-// "deadline" puts the soonest deadline first and those without one last.
+// The ways the list can be sorted. Named here once, so the dropdown and the
+// sorting code below can't disagree about the spelling.
+export const SORT_ADDED = 'added'
+export const SORT_DEADLINE = 'deadline'
+
+// The choices shown in the sort dropdown, in order: the value to remember,
+// and the words the user sees
+export const SORT_OPTIONS = [
+  { value: SORT_ADDED, label: 'Newest first' },
+  { value: SORT_DEADLINE, label: 'Deadline (soonest first)' },
+]
+
+// SORT_ADDED keeps the order the database returned (newest first).
+// SORT_DEADLINE puts the soonest deadline first and those without one last.
 export function sortApplications(applications, sortBy) {
-  if (sortBy !== 'deadline') return applications
+  if (sortBy !== SORT_DEADLINE) return applications
   return [...applications].sort(compareDeadlines)
 }
 

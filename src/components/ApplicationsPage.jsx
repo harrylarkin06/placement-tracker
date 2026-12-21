@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react'
 import { listApplications, deleteApplication } from '../lib/applicationsApi'
 import {
   ALL,
+  SORT_ADDED,
+  SORT_OPTIONS,
   filterByStatus,
   sortApplications,
 } from '../lib/applicationFilters'
@@ -24,7 +26,10 @@ export default function ApplicationsPage() {
   const [editingApp, setEditingApp] = useState(null)
   // The user's current choices from the two dropdowns
   const [statusFilter, setStatusFilter] = useState(ALL)
-  const [sortBy, setSortBy] = useState('added')
+  const [sortBy, setSortBy] = useState(SORT_ADDED)
+  // Bumped after each new application is added, which gives the form a new
+  // "key" so React builds it again with empty boxes (see the form below)
+  const [addCount, setAddCount] = useState(0)
 
   // Bumping this number tells the effect below to load the list again
   const [reloadKey, setReloadKey] = useState(0)
@@ -96,11 +101,12 @@ export default function ApplicationsPage() {
     setEditingApp(app)
   }
 
-  // Called by the form after a successful save: leave edit mode, clear any
-  // old delete error, and refresh the list
+  // Called by the form after a successful save: leave edit mode, empty the
+  // form, clear any old delete error, and refresh the list
   function handleSaved() {
     setActionError(null)
     setEditingApp(null)
+    setAddCount((n) => n + 1)
     refresh()
   }
 
@@ -115,9 +121,11 @@ export default function ApplicationsPage() {
     <div>
       {/* The "key" makes React build a fresh form whenever we switch between
           adding and editing different applications, so the boxes refill with
-          the right values. Without it, the old typed values would stay. */}
+          the right values. Without it, the old typed values would stay.
+          addCount is part of the key too, so after adding an application the
+          form is rebuilt with empty boxes, ready for the next one. */}
       <ApplicationForm
-        key={editingApp ? editingApp.id : 'new'}
+        key={editingApp ? editingApp.id : `new-${addCount}`}
         editingApp={editingApp}
         onSaved={handleSaved}
         onCancel={() => setEditingApp(null)}
@@ -125,7 +133,7 @@ export default function ApplicationsPage() {
       {actionError && <p role="alert">Error: {actionError}</p>}
 
       {/* Filter applications by status. Controlled input: React state (statusFilter)
-    is the single source of truth for the selected value. */}
+          is the single source of truth for the selected value. */}
       <select
         aria-label="Filter by status"
         value={statusFilter}
@@ -135,7 +143,7 @@ export default function ApplicationsPage() {
         <option value={ALL}>All</option>
 
         {/* Options come from the shared STATUSES constant so the filter and the
-      form can't drift apart when a status is added or renamed. */}
+            form can't drift apart when a status is added or renamed. */}
         {STATUSES.map((status) => (
           // key lets React track each item between renders; statuses are unique
           <option key={status} value={status}>
@@ -145,14 +153,18 @@ export default function ApplicationsPage() {
       </select>
 
       {/* Sort order for the list. Sorting happens in the browser on the already-filtered
-    applications, so changing it doesn't trigger a new database request. */}
+          applications, so changing it doesn't trigger a new database request.
+          The choices come from SORT_OPTIONS, shared with the sorting code. */}
       <select
         aria-label="Sort applications"
         value={sortBy}
         onChange={(e) => setSortBy(e.target.value)}
       >
-        <option value="added">Newest first</option>
-        <option value="deadline">Deadline (soonest first)</option>
+        {SORT_OPTIONS.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
       </select>
 
       {/* The list only displays; clicking Edit or Delete calls back into this page */}

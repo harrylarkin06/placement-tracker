@@ -1,7 +1,7 @@
 // Lets this file remember the login state, and run code when the app starts
 import { useState, useEffect } from 'react'
-// The shared connection to our database and login service
-import { supabase } from '../lib/supabaseClient'
+// Watches the login service for us (see lib/authApi.js)
+import { watchLoginState } from '../lib/authApi'
 
 // A reusable helper that tells any page whether someone is logged in.
 // A "session" is a record that the user is logged in; it is empty if nobody is.
@@ -20,16 +20,14 @@ export function useSession() {
     //    forever). After that it's called again whenever they log in or out.
     //    Using only this one source means an old, slow reply can never
     //    overwrite a newer login or logout.
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    const stopWatching = watchLoginState((_event, session) => {
       setSession(session)
       // We've heard back at least once, so we now know the login state
       setLoading(false)
     })
 
     // 2. Stop watching when this is no longer needed, to avoid wasting memory
-    return () => subscription.unsubscribe()
+    return stopWatching
   }, [])
 
   // Hand the login state back to whichever page asked for it

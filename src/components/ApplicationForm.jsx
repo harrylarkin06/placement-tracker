@@ -75,13 +75,9 @@ export default function ApplicationForm({ editingApp, onSaved, onCancel }) {
       return
     }
 
-    // Success: empty the form, then tell the parent page so it can refresh the list
-    setCompany('')
-    setRole('')
-    setStatus(DEFAULT_STATUS)
-    setDeadline('')
-    setDateApplied('')
-    setNotes('')
+    // Success: tell the parent page. It refreshes the list and gives this form
+    // a new "key", which makes React build a fresh, empty form in its place,
+    // so there's no need to empty each box one by one here.
     onSaved()
   }
 

@@ -1,3 +1,6 @@
+// Turns "2026-11-05" into "5 Nov 2026"
+import { formatDate } from '../lib/formatDate'
+
 // A "display only" component: it shows the list it's given and doesn't fetch
 // or change any data itself. It receives the applications to show, whether
 // they're still loading, any error message, and two functions from the parent
@@ -22,8 +25,11 @@ export default function ApplicationList({
       {applications.map((app) => (
         <li key={app.id}>
           <strong>{app.company}</strong> — {app.role} ({app.status})
-          {/* The deadline is optional, so this only appears if one was entered */}
-          {app.deadline && <span> · Deadline: {app.deadline}</span>}{' '}
+          {/* The dates are optional, so each only appears if one was entered */}
+          {app.deadline && <span> · Deadline: {formatDate(app.deadline)}</span>}
+          {app.date_applied && (
+            <span> · Applied: {formatDate(app.date_applied)}</span>
+          )}{' '}
           {/* The parent is told which application was clicked, and does the actual work */}
           {/* aria-label gives screen readers a name that says which application
               each button is for, instead of a row of identical "Edit"/"Delete" */}
@@ -40,6 +46,8 @@ export default function ApplicationList({
           >
             Delete
           </button>
+          {/* Notes are optional too, and go on their own line underneath */}
+          {app.notes && <p className="notes">{app.notes}</p>}
         </li>
       ))}
     </ul>

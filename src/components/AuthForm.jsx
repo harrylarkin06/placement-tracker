@@ -1,7 +1,7 @@
 // Lets this page remember things, like what the user has typed
 import { useState } from 'react'
-// The shared connection to our database and login service
-import { supabase } from '../lib/supabaseClient'
+// The login and sign up calls (see lib/authApi.js)
+import { signIn, signUp } from '../lib/authApi'
 import { friendlyAuthError, friendlyError } from '../lib/errors'
 
 // The page where visitors who aren't logged in can log in or create an account
@@ -26,7 +26,7 @@ export default function AuthForm() {
     // "finally" always runs, so the button can't stay stuck disabled
     try {
       if (mode === 'signup') {
-        const { data, error } = await supabase.auth.signUp({ email, password })
+        const { data, error } = await signUp(email, password)
         if (error) {
           setError(friendlyAuthError(error))
         } else if (!data.session) {
@@ -36,10 +36,7 @@ export default function AuthForm() {
         }
         // Otherwise they're logged in straight away, and another part of the app notices
       } else {
-        const { error } = await supabase.auth.signInWithPassword({
-          email,
-          password,
-        })
+        const { error } = await signIn(email, password)
         if (error) setError(friendlyAuthError(error))
       }
     } catch (err) {
@@ -61,6 +58,7 @@ export default function AuthForm() {
           <input
             id="email"
             type="email"
+            autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
@@ -68,14 +66,30 @@ export default function AuthForm() {
         </div>
         <div>
           <label htmlFor="password">Password</label>
+          {/* The 8 character minimum only applies to new accounts. Accounts made
+              before it was raised may have shorter passwords, and must still
+              be able to log in. Supabase checks the full rules (length,
+              letters and numbers) itself, so this is just an early warning.
+              autoComplete tells password managers whether to fill in a saved
+              password or suggest a new one. aria-describedby makes screen
+              readers read out the hint below with the box. */}
           <input
             id="password"
             type="password"
+            autoComplete={
+              mode === 'signup' ? 'new-password' : 'current-password'
+            }
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            minLength={6}
+            minLength={mode === 'signup' ? 8 : undefined}
+            aria-describedby={mode === 'signup' ? 'password-hint' : undefined}
             required
           />
+          {mode === 'signup' && (
+            <small id="password-hint">
+              At least 8 characters, with letters and numbers.
+            </small>
+          )}
         </div>
         {/* Disabled while waiting for a reply, so the user can't click twice */}
         <button type="submit" disabled={submitting}>

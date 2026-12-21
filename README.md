@@ -4,7 +4,7 @@ A web app for logging and tracking placement and job applications through a simp
 
 **Live demo:** https://placement-tracker-five-kappa.vercel.app/
 
-![Screenshot of the application dashboard](placement_tracker_screenshot.png)
+![Screenshot of the application dashboard](docs/screenshot.png)
 
 ## Features
 
@@ -19,11 +19,11 @@ A web app for logging and tracking placement and job applications through a simp
 - **Frontend:** React 19, built with Vite
 - **Backend:** Supabase (Postgres database and email/password auth). Row-level security makes sure each user can only reach their own rows.
 - **Testing:** Vitest and React Testing Library
-- **Hosting:** Vercel. GitHub Actions runs lint, tests and a build on every pull request.
+- **Hosting:** Vercel. GitHub Actions runs lint, tests, a build and the database security tests on every pull request.
 
 ## Getting started
 
-You'll need Node.js 20.19+ (or 22.12+) and a free [Supabase](https://supabase.com) project.
+You'll need Node.js 22.22.2+ or 24.15+ (the test tools need one of these) and a free [Supabase](https://supabase.com) project.
 
 1. Install dependencies:
    ```bash
@@ -71,12 +71,17 @@ supabase stop       # shut it down
 
 ## Scripts
 
-| Command              | What it does                       |
-| -------------------- | ---------------------------------- |
-| `npm run dev`        | Start the development server       |
-| `npm run build`      | Build for production into `dist/`  |
-| `npm run preview`    | Serve the production build locally |
-| `npm test`           | Run the tests once                 |
-| `npm run test:watch` | Re-run the tests on every save     |
-| `npm run lint`       | Check the code with ESLint         |
-| `npm run format`     | Format all files with Prettier     |
+| Command                | What it does                                           |
+| ---------------------- | ------------------------------------------------------ |
+| `npm run dev`          | Start the development server                           |
+| `npm run build`        | Build for production into `dist/`                      |
+| `npm run preview`      | Serve the production build locally                     |
+| `npm test`             | Run the tests once                                     |
+| `npm run test:watch`   | Re-run the tests on every save                         |
+| `npm run lint`         | Check the code with ESLint                             |
+| `npm run format`       | Format all files with Prettier                         |
+| `npm run format:check` | Check formatting without changing files (CI runs this) |
+
+## Licence
+
+[MIT](LICENSE)

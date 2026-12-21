@@ -2,7 +2,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import ApplicationsPage from './ApplicationsPage'
-import { deleteApplication, listApplications } from '../lib/applicationsApi'
+import {
+  createApplication,
+  deleteApplication,
+  listApplications,
+  updateApplication,
+} from '../lib/applicationsApi'
 
 vi.mock('../lib/applicationsApi', () => ({
   listApplications: vi.fn(),
@@ -31,6 +36,102 @@ beforeEach(() => {
 })
 
 describe('ApplicationsPage', () => {
+  it('empties the form and reloads the list after adding an application', async () => {
+    listApplications
+      .mockResolvedValueOnce({ data: [], error: null })
+      .mockResolvedValueOnce({ data: [acme], error: null })
+    createApplication.mockResolvedValue({ data: null, error: null })
+    const user = userEvent.setup()
+    render(<ApplicationsPage />)
+
+    await screen.findByText('No applications to show.')
+    await user.type(screen.getByLabelText('Company'), 'Acme')
+    await user.type(screen.getByLabelText('Role'), 'Intern')
+    await user.type(screen.getByLabelText('Notes'), 'Referral')
+    await user.click(screen.getByRole('button', { name: 'Add application' }))
+
+    expect(await screen.findByText('Acme')).toBeInTheDocument()
+    expect(screen.getByLabelText('Company')).toHaveValue('')
+    expect(screen.getByLabelText('Role')).toHaveValue('')
+    expect(screen.getByLabelText('Notes')).toHaveValue('')
+  })
+
+  it('goes back to an empty "add" form after saving an edit', async () => {
+    listApplications.mockResolvedValue({ data: [acme], error: null })
+    updateApplication.mockResolvedValue({ data: acme, error: null })
+    const user = userEvent.setup()
+    render(<ApplicationsPage />)
+
+    await screen.findByText('Acme')
+    await user.click(screen.getByRole('button', { name: 'Edit Acme Intern' }))
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    expect(
+      await screen.findByRole('heading', { name: 'Add application' }),
+    ).toBeInTheDocument()
+    expect(screen.getByLabelText('Company')).toHaveValue('')
+  })
+
+  it('sorts by deadline, soonest first, when chosen', async () => {
+    listApplications.mockResolvedValue({ data: [acme, globex], error: null })
+    const user = userEvent.setup()
+    render(<ApplicationsPage />)
+
+    await screen.findByText('Acme')
+    // Newest first by default: the order the database returned
+    expect(
+      screen.getAllByRole('listitem').map((item) => item.textContent),
+    ).toEqual([
+      expect.stringContaining('Acme'),
+      expect.stringContaining('Globex'),
+    ])
+
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: 'Sort applications' }),
+      'Deadline (soonest first)',
+    )
+
+    // Globex has a deadline and Acme doesn't, so Globex comes first
+    expect(
+      screen.getAllByRole('listitem').map((item) => item.textContent),
+    ).toEqual([
+      expect.stringContaining('Globex'),
+      expect.stringContaining('Acme'),
+    ])
+  })
+
+  it('shows readable dates and notes for each application', async () => {
+    listApplications.mockResolvedValue({
+      data: [
+        {
+          ...globex,
+          date_applied: '2026-10-01',
+          notes: 'Referral from Sam\nFollow up in a week',
+        },
+      ],
+      error: null,
+    })
+    render(<ApplicationsPage />)
+
+    const item = await screen.findByRole('listitem')
+    expect(item).toHaveTextContent('Deadline: 5 Nov 2026')
+    expect(item).toHaveTextContent('Applied: 1 Oct 2026')
+    expect(item).toHaveTextContent('Referral from Sam')
+    expect(item).not.toHaveTextContent('2026-11-05')
+  })
+
+  it('leaves out dates and notes that were not entered', async () => {
+    listApplications.mockResolvedValue({
+      data: [{ ...acme, date_applied: null, notes: null }],
+      error: null,
+    })
+    render(<ApplicationsPage />)
+
+    const item = await screen.findByRole('listitem')
+    expect(item).not.toHaveTextContent('Deadline')
+    expect(item).not.toHaveTextContent('Applied:')
+  })
+
   it('shows the applications once loaded', async () => {
     listApplications.mockResolvedValue({ data: [acme, globex], error: null })
     render(<ApplicationsPage />)
