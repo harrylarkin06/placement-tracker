@@ -1,0 +1,4 @@
+# Settings for the Supabase CLI, used to run a local copy of the database
+# for the database tests (supabase/tests). Anything not set here uses the
+# CLI's defaults. This does not affect the live Supabase project.
+project_id = "placement-tracker"

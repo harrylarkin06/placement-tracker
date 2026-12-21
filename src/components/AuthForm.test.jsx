@@ -89,4 +89,80 @@ describe('AuthForm', () => {
     })
     expect(await screen.findByText(/check your email/i)).toBeInTheDocument()
   })
+
+  it('shows no "check your email" message when sign up logs in straight away', async () => {
+    supabase.auth.signUp.mockResolvedValue({
+      data: { session: { user: { id: 'user-1' } } },
+      error: null,
+    })
+    const user = userEvent.setup()
+    render(<AuthForm />)
+
+    await user.click(
+      screen.getByRole('button', { name: 'Need an account? Sign up' }),
+    )
+    await fillIn(user)
+    await user.click(screen.getByRole('button', { name: 'Sign up' }))
+
+    expect(supabase.auth.signUp).toHaveBeenCalledOnce()
+    expect(screen.queryByText(/check your email/i)).not.toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('shows the sign up error', async () => {
+    supabase.auth.signUp.mockResolvedValue({
+      data: {},
+      error: { message: 'Password should be at least 6 characters.' },
+    })
+    const user = userEvent.setup()
+    render(<AuthForm />)
+
+    await user.click(
+      screen.getByRole('button', { name: 'Need an account? Sign up' }),
+    )
+    await fillIn(user)
+    await user.click(screen.getByRole('button', { name: 'Sign up' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Password should be at least 6 characters.',
+    )
+    expect(screen.queryByText(/check your email/i)).not.toBeInTheDocument()
+  })
+
+  it('shows a connection message instead of the raw error when offline', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    supabase.auth.signInWithPassword.mockResolvedValue({
+      data: {},
+      error: { name: 'AuthRetryableFetchError', message: 'Failed to fetch' },
+    })
+    const user = userEvent.setup()
+    render(<AuthForm />)
+
+    await fillIn(user)
+    await user.click(screen.getByRole('button', { name: 'Log in' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      "Couldn't reach the server",
+    )
+  })
+
+  it('disables the button while waiting so it cannot be clicked twice', async () => {
+    let finish
+    supabase.auth.signInWithPassword.mockReturnValue(
+      new Promise((resolve) => (finish = resolve)),
+    )
+    const user = userEvent.setup()
+    render(<AuthForm />)
+
+    await fillIn(user)
+    await user.click(screen.getByRole('button', { name: 'Log in' }))
+
+    expect(screen.getByRole('button', { name: 'Log in' })).toBeDisabled()
+
+    finish({ data: {}, error: null })
+    await vi.waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Log in' })).toBeEnabled(),
+    )
+    expect(supabase.auth.signInWithPassword).toHaveBeenCalledOnce()
+  })
 })

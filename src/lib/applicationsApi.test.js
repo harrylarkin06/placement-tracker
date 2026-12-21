@@ -7,20 +7,9 @@ import {
   updateApplication,
 } from './applicationsApi'
 
-vi.mock('./supabaseClient', () => ({ supabase: { from: vi.fn() } }))
+import { supabaseLikeQuery } from '../test/fakeSupabase'
 
-// Like a real Supabase query: it has .then() but no .catch() or .finally().
-// A plain Promise would hide the bug where a caller uses .catch().
-function supabaseLikeQuery(result) {
-  const query = {
-    then: (onDone, onFail) => Promise.resolve(result).then(onDone, onFail),
-  }
-  // Each chained step (.select, .order, .eq, ...) returns the same query
-  for (const step of ['select', 'order', 'insert', 'delete', 'eq']) {
-    query[step] = () => query
-  }
-  return query
-}
+vi.mock('./supabaseClient', () => ({ supabase: { from: vi.fn() } }))
 
 describe('every function returns a real Promise', () => {
   const result = { data: [], error: null }
