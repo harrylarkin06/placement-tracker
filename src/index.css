@@ -152,6 +152,19 @@ li {
   padding: 1rem;
 }
 
+/* Notes under an application: grey, and keeping any line breaks typed in */
+li .notes {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+  white-space: pre-line;
+}
+
+/* Small hint text under a form box, like the password rules */
+small {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;

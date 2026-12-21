@@ -46,8 +46,7 @@ describe('ApplicationForm: adding', () => {
       notes: null,
     })
     expect(onSaved).toHaveBeenCalledOnce()
-    // Form is emptied ready for the next one
-    expect(screen.getByLabelText('Company')).toHaveValue('')
+    // Emptying the form afterwards is the page's job (tested in ApplicationsPage)
   })
 
   it('trims spaces from the ends of what was typed before saving', async () => {

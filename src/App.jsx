@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { supabase } from './lib/supabaseClient'
+import { signOut } from './lib/authApi'
 import { friendlyAuthError, friendlyError } from './lib/errors'
 import { useSession } from './hooks/useSession'
 import AuthForm from './components/AuthForm'
@@ -15,7 +15,7 @@ export default function App() {
     setSignOutError(null)
     // try/catch also handles the request crashing, not just returning an error
     try {
-      const { error } = await supabase.auth.signOut()
+      const { error } = await signOut()
       if (error) setSignOutError(friendlyAuthError(error))
     } catch (err) {
       setSignOutError(friendlyError(err))

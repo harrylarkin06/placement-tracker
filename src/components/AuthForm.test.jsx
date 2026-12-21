@@ -13,6 +13,51 @@ async function fillIn(user) {
   await user.type(screen.getByLabelText('Password'), 'correct-horse')
 }
 
+describe('AuthForm: password rules', () => {
+  it('asks for at least 8 characters when signing up, with a hint', async () => {
+    const user = userEvent.setup()
+    render(<AuthForm />)
+
+    await user.click(
+      screen.getByRole('button', { name: 'Need an account? Sign up' }),
+    )
+
+    const password = screen.getByLabelText('Password')
+    expect(password).toHaveAttribute('minlength', '8')
+    expect(password).toHaveAttribute('autocomplete', 'new-password')
+    expect(password).toHaveAccessibleDescription(
+      'At least 8 characters, with letters and numbers.',
+    )
+  })
+
+  it('has no minimum when logging in, so older shorter passwords still work', () => {
+    render(<AuthForm />)
+
+    const password = screen.getByLabelText('Password')
+    expect(password).not.toHaveAttribute('minlength')
+    expect(password).toHaveAttribute('autocomplete', 'current-password')
+    expect(screen.queryByText(/at least 8 characters/i)).not.toBeInTheDocument()
+  })
+
+  it('lets someone with a 6 character password log in', async () => {
+    supabase.auth.signInWithPassword.mockResolvedValue({
+      data: {},
+      error: null,
+    })
+    const user = userEvent.setup()
+    render(<AuthForm />)
+
+    await user.type(screen.getByLabelText('Email'), 'student@example.com')
+    await user.type(screen.getByLabelText('Password'), 'abc123')
+    await user.click(screen.getByRole('button', { name: 'Log in' }))
+
+    expect(supabase.auth.signInWithPassword).toHaveBeenCalledWith({
+      email: 'student@example.com',
+      password: 'abc123',
+    })
+  })
+})
+
 describe('AuthForm', () => {
   it('logs in with the email and password typed', async () => {
     supabase.auth.signInWithPassword.mockResolvedValue({
