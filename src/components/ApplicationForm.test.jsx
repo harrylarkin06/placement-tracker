@@ -50,6 +50,42 @@ describe('ApplicationForm: adding', () => {
     expect(screen.getByLabelText('Company')).toHaveValue('')
   })
 
+  it('trims spaces from the ends of what was typed before saving', async () => {
+    createApplication.mockResolvedValue({ data: null, error: null })
+    const { user } = renderForm()
+
+    await user.type(screen.getByLabelText('Company'), '  Acme ')
+    await user.type(screen.getByLabelText('Role'), ' Software Intern  ')
+    await user.type(screen.getByLabelText('Notes'), '   ')
+    await user.click(screen.getByRole('button', { name: 'Add application' }))
+
+    expect(createApplication).toHaveBeenCalledWith(
+      expect.objectContaining({
+        company: 'Acme',
+        role: 'Software Intern',
+        notes: null,
+      }),
+    )
+  })
+
+  it('refuses a company or role that is only spaces', async () => {
+    const { user, onSaved } = renderForm()
+
+    await user.type(screen.getByLabelText('Company'), '   ')
+    await user.type(screen.getByLabelText('Role'), 'Intern')
+    await user.click(screen.getByRole('button', { name: 'Add application' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      "Company and role can't be blank.",
+    )
+    expect(createApplication).not.toHaveBeenCalled()
+    expect(onSaved).not.toHaveBeenCalled()
+    // Not stuck on "Saving…"
+    expect(
+      screen.getByRole('button', { name: 'Add application' }),
+    ).toBeEnabled()
+  })
+
   it('does not submit without a company and role', async () => {
     const { user } = renderForm()
 

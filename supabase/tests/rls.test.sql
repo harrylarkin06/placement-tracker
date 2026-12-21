@@ -13,7 +13,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 
 -- The number of tests below, so pgTAP can tell if any were skipped
-select plan(12);
+select plan(15);
 
 -- Two test users, A and B (created as the database owner, before any login)
 insert into auth.users (id, email) values
@@ -57,6 +57,26 @@ select throws_ok(
   $$ insert into applications (company, role) values ('', 'Intern') $$,
   '23514', null,
   'An empty company is rejected by the database'
+);
+
+select throws_ok(
+  $$ insert into applications (company, role) values ('   ', 'Intern') $$,
+  '23514', null,
+  'A company that is only spaces is rejected'
+);
+
+-- E'\t\n' is a tab and a new line
+select throws_ok(
+  $$ insert into applications (company, role) values ('Acme', E'\t\n') $$,
+  '23514', null,
+  'A role that is only tabs and new lines is rejected'
+);
+
+select throws_ok(
+  $$ insert into applications (company, role)
+     values (repeat('x', 201), 'Intern') $$,
+  '23514', null,
+  'A company longer than 200 characters is rejected'
 );
 
 select throws_ok(

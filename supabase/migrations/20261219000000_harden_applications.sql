@@ -1,4 +1,4 @@
--- Brings an existing `applications` table in line with supabase/schema.sql:
+-- Hardens the `applications` table made by the first migration:
 -- RLS switched on, policies limited to logged-in users, text length limits,
 -- and an index for the per-user query. Safe to run more than once.
 --

@@ -43,8 +43,10 @@ You'll need Node.js 20.19+ (or 22.12+) and a free [Supabase](https://supabase.co
 
 ## Database setup
 
-- **New Supabase project:** run `supabase/schema.sql` in the SQL editor.
-- **Existing project:** run the files in `supabase/migrations/` in order (oldest first). Each one is safe to re-run.
+The database is defined entirely by the files in `supabase/migrations/`. File names start with a date, so sorting by name gives the right order.
+
+- **New or existing Supabase project:** run each file in `supabase/migrations/` in the SQL editor, oldest first. Each one is safe to re-run, but always run them in order, because later files replace rules set by earlier ones.
+- **Changing the database:** add a new migration file rather than editing an old one, since the live database has already run the old ones.
 
 ## Running tests
 
