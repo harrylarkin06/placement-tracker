@@ -8,7 +8,7 @@ A web app for logging and tracking placement and job applications through a simp
 
 ## Features
 
-- Sign up, log in and log out with email and password
+- Sign up, log in and log out with email and password, and reset a forgotten password by email
 - Create, view, edit and delete applications (company, role, status, deadline, date applied, notes)
 - Track each application through six statuses: Yet to apply, Applied, Online Assessment, Interview, Offer, Rejected
 - Filter by status and sort by deadline
@@ -47,6 +47,27 @@ The database is defined entirely by the files in `supabase/migrations/`. File na
 
 - **New or existing Supabase project:** run each file in `supabase/migrations/` in the SQL editor, oldest first. Each one is safe to re-run, but always run them in order, because later files replace rules set by earlier ones.
 - **Changing the database:** add a new migration file rather than editing an old one, since the live database has already run the old ones.
+
+## Email links (confirm account, reset password)
+
+Emails from Supabase link back to the address the app was opened at. Supabase only allows addresses on its list, so in the dashboard under **Authentication → URL Configuration**:
+
+- **Site URL:** the live site, `https://placement-tracker-five-kappa.vercel.app`
+- **Redirect URLs:** the live site and `http://localhost:5173` (for local development)
+
+Any address not on the list falls back to the Site URL. On the free plan, Supabase's built-in email service only sends a few emails an hour, so test the reset flow sparingly.
+
+## Security headers
+
+`vercel.json` makes Vercel send these with every page:
+
+- **Content-Security-Policy:** the browser only runs scripts and styles from this site, and only talks to this site and Supabase (`*.supabase.co`). If someone managed to inject a script, the browser would refuse to run it. If you add a new outside service (fonts, analytics), add it here or the browser will block it.
+- **X-Frame-Options / frame-ancestors:** other sites can't show this app inside a frame (stops "clickjacking").
+- **X-Content-Type-Options:** the browser won't guess file types, which closes off some tricks.
+- **Referrer-Policy:** other sites only see that a visitor came from this domain, not the full address.
+- **Permissions-Policy:** the app can't ask for the camera, microphone, location or payments, since it never needs them.
+
+Vercel's preview toolbar (comments on preview deployments) loads scripts from Vercel, so the policy blocks it on previews. The app itself works normally.
 
 ## Running tests
 

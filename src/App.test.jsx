@@ -15,6 +15,8 @@ vi.mock('./lib/supabaseClient', () => ({
       signOut: vi.fn(),
       signInWithPassword: vi.fn(),
       signUp: vi.fn(),
+      resetPasswordForEmail: vi.fn(),
+      updateUser: vi.fn(),
     },
     from: vi.fn(),
   },
@@ -128,6 +130,33 @@ describe('App', () => {
     const alert = await screen.findByRole('alert')
     expect(alert).toHaveTextContent("Couldn't log out: Something went wrong")
     expect(alert).not.toHaveTextContent('internal detail')
+  })
+
+  it('asks for a new password, before anything else, after a reset link', async () => {
+    const { send } = renderApp()
+
+    send('INITIAL_SESSION', session)
+    send('PASSWORD_RECOVERY', session)
+
+    expect(
+      screen.getByRole('heading', { name: 'Choose a new password' }),
+    ).toBeInTheDocument()
+    expect(screen.queryByText('Acme')).not.toBeInTheDocument()
+  })
+
+  it('shows the applications and a confirmation once the new password is saved', async () => {
+    supabase.auth.updateUser.mockResolvedValue({ data: {}, error: null })
+    const { send, user } = renderApp()
+    send('PASSWORD_RECOVERY', session)
+
+    await user.type(screen.getByLabelText('New password'), 'newpass123')
+    await user.type(screen.getByLabelText('Type it again'), 'newpass123')
+    await user.click(screen.getByRole('button', { name: 'Save new password' }))
+
+    expect(await screen.findByText('Acme')).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Your password has been changed.',
+    )
   })
 
   it('gives a different account a fresh page, not the previous list', async () => {

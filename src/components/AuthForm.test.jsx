@@ -5,7 +5,13 @@ import AuthForm from './AuthForm'
 import { supabase } from '../lib/supabaseClient'
 
 vi.mock('../lib/supabaseClient', () => ({
-  supabase: { auth: { signUp: vi.fn(), signInWithPassword: vi.fn() } },
+  supabase: {
+    auth: {
+      signUp: vi.fn(),
+      signInWithPassword: vi.fn(),
+      resetPasswordForEmail: vi.fn(),
+    },
+  },
 }))
 
 async function fillIn(user) {
@@ -55,6 +61,94 @@ describe('AuthForm: password rules', () => {
       email: 'student@example.com',
       password: 'abc123',
     })
+  })
+})
+
+describe('AuthForm: forgotten password', () => {
+  async function openReset(user) {
+    await user.click(screen.getByRole('button', { name: 'Forgot password?' }))
+  }
+
+  it('asks only for the email address', async () => {
+    const user = userEvent.setup()
+    render(<AuthForm />)
+
+    await openReset(user)
+
+    expect(
+      screen.getByRole('heading', { name: 'Reset password' }),
+    ).toBeInTheDocument()
+    expect(screen.getByLabelText('Email')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Password')).not.toBeInTheDocument()
+  })
+
+  it('emails a reset link that comes back to this app', async () => {
+    supabase.auth.resetPasswordForEmail.mockResolvedValue({
+      data: {},
+      error: null,
+    })
+    const user = userEvent.setup()
+    render(<AuthForm />)
+
+    await openReset(user)
+    await user.type(screen.getByLabelText('Email'), 'student@example.com')
+    await user.click(screen.getByRole('button', { name: 'Send reset link' }))
+
+    expect(supabase.auth.resetPasswordForEmail).toHaveBeenCalledWith(
+      'student@example.com',
+      { redirectTo: window.location.origin },
+    )
+    // Never says whether the account exists
+    expect(
+      await screen.findByText(/if there's an account for student@example.com/i),
+    ).toBeInTheDocument()
+  })
+
+  it('shows the error when the reset email cannot be sent', async () => {
+    supabase.auth.resetPasswordForEmail.mockResolvedValue({
+      data: {},
+      error: { message: 'Email rate limit exceeded' },
+    })
+    const user = userEvent.setup()
+    render(<AuthForm />)
+
+    await openReset(user)
+    await user.type(screen.getByLabelText('Email'), 'student@example.com')
+    await user.click(screen.getByRole('button', { name: 'Send reset link' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Email rate limit exceeded',
+    )
+  })
+
+  it('goes back to logging in', async () => {
+    const user = userEvent.setup()
+    render(<AuthForm />)
+
+    await openReset(user)
+    await user.click(screen.getByRole('button', { name: 'Back to log in' }))
+
+    expect(screen.getByRole('heading', { name: 'Log in' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Password')).toBeInTheDocument()
+  })
+
+  it('explains when the app was opened from an email link that did not work', async () => {
+    // authApi reads the address bar when it's first imported, so load a
+    // fresh copy of this page with an expired link's details in place
+    window.history.replaceState(
+      null,
+      '',
+      '/#error=access_denied&error_description=Email+link+is+invalid+or+has+expired',
+    )
+    vi.resetModules()
+    const { default: FreshAuthForm } = await import('./AuthForm')
+    window.history.replaceState(null, '', '/')
+
+    render(<FreshAuthForm />)
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      "That email link didn't work (Email link is invalid or has expired)",
+    )
   })
 })
 
@@ -131,6 +225,8 @@ describe('AuthForm', () => {
     expect(supabase.auth.signUp).toHaveBeenCalledWith({
       email: 'student@example.com',
       password: 'correct-horse',
+      // The confirmation email links back to this app
+      options: { emailRedirectTo: window.location.origin },
     })
     expect(await screen.findByText(/check your email/i)).toBeInTheDocument()
   })
